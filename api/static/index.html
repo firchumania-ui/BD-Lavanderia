@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mostrador - Lavandería Arellano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Albert+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --petalo: #fff7fb;
+    --rosa: #f3d8ec;
+    --malva: #d4afc9;
+    --ciruela: #3a2438;
+    --ciruela-suave: #6b4a65;
+    --acento: #8a4f7d;
+    --acento-oscuro: #733f67;
+    --linea: #e7cfe0;
+    --alerta: #a02a4a;
+    --serif: "Italiana", "Didot", Georgia, serif;
+    --sans: "Albert Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--petalo);
+    color: var(--ciruela);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Cabecera ---------- */
+  .cabecera {
+    position: relative;
+    overflow: hidden;
+    background: var(--rosa);
+    padding: 2.2rem 1.25rem 1.8rem;
+  }
+  .cabecera::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 6rem;
+    height: 6rem;
+    background: var(--malva);
+    border-bottom-left-radius: 100%;
+  }
+  .cabecera__interior {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .cabecera h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.3rem, 7vw, 3.8rem);
+    letter-spacing: 0.02em;
+    line-height: 1.05;
+  }
+  .cabecera p {
+    margin: 0.5rem 0 0;
+    max-width: 30rem;
+    color: var(--ciruela-suave);
+  }
+
+  /* ---------- Estructura ---------- */
+  .pagina {
+    display: grid;
+    gap: 2.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+  @media (min-width: 900px) {
+    .pagina {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      align-items: start;
+    }
+  }
+
+  h2 {
+    margin: 0 0 0.6rem;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.7rem;
+    line-height: 1.15;
+  }
+
+  /* ---------- Buscador ---------- */
+  .pregunta {
+    display: block;
+    margin-bottom: 0.7rem;
+    font-family: var(--serif);
+    font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+    line-height: 1.1;
+  }
+  .campo-busqueda {
+    width: 100%;
+    padding: 0.95rem 1.3rem;
+    border: 2px solid var(--malva);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ciruela);
+    font: inherit;
+    font-size: 1.2rem;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .campo-busqueda::placeholder { color: var(--ciruela-suave); opacity: 0.8; }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+  .filtro {
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--malva);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ciruela);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .filtro[aria-pressed="true"] {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: #fff;
+  }
+  .conteo {
+    min-height: 1.5rem;
+    margin: 0.8rem 0 0;
+    color: var(--ciruela-suave);
+    font-size: 0.95rem;
+  }
+
+  /* ---------- Lista de precios (con guías punteadas) ---------- */
+  .grupo { margin-top: 1.6rem; }
+  .precios {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .precio {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.5rem 0;
+  }
+  .precio__nombre { font-weight: 500; }
+  .precio__guia {
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 2px dotted var(--malva);
+    transform: translateY(-0.25em);
+  }
+  .precio__monto {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .precio__unidad {
+    margin-left: 0.3rem;
+    color: var(--ciruela-suave);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+  .precio--total {
+    margin-top: 0.4rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--linea);
+    font-weight: 600;
+  }
+
+  .vacio {
+    margin: 1.2rem 0;
+    color: var(--ciruela-suave);
+  }
+  .error { color: var(--alerta); }
+
+  /* ---------- Alta de servicio ---------- */
+  .alta {
+    margin-top: 2.5rem;
+    padding: 1.5rem;
+    border-radius: 18px;
+    background: var(--rosa);
+  }
+  .alta > p {
+    margin: 0 0 1.1rem;
+    color: var(--ciruela-suave);
+  }
+  .campos {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+  .campos label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .campos .campo--ancho { grid-column: 1 / -1; }
+  .campos input,
+  .campos select {
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--malva);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ciruela);
+    font: inherit;
+  }
+  .boton {
+    margin-top: 1.2rem;
+    padding: 0.75rem 1.6rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--acento);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .boton:hover { background: var(--acento-oscuro); }
+  #mensaje { min-height: 1.5rem; margin: 0.8rem 0 0; font-weight: 500; }
+
+
+  /* ---------- Clientes ---------- */
+  .etiqueta-busqueda { display: block; margin-bottom: 0.4rem; font-weight: 500; }
+  .campo-busqueda--chico { font-size: 1rem; padding: 0.7rem 1.1rem; }
+
+  /* ---------- Lateral: talones de entrega ---------- */
+  .lateral section + section { margin-top: 2.5rem; }
+  .talones {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .talon {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    margin-bottom: 0.8rem;
+    border: 1px solid var(--linea);
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .talon__num {
+    display: grid;
+    place-items: center;
+    min-width: 3.6rem;
+    padding: 0.8rem 0.7rem;
+    border-right: 2px dashed var(--malva);
+    background: var(--rosa);
+    font-family: var(--serif);
+    font-size: 1.5rem;
+  }
+  .talon__cuerpo { padding: 0.7rem 0.9rem; }
+  .talon__cliente { margin: 0 0 0.3rem; font-weight: 600; }
+  .talon__fecha {
+    margin: 0.4rem 0 0;
+    color: var(--ciruela-suave);
+    font-size: 0.9rem;
+  }
+  .vencido { color: var(--alerta); }
+  .estado {
+    display: inline-block;
+    padding: 0.1rem 0.65rem;
+    border: 1px solid var(--acento);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .estado--proceso { background: var(--malva); border-color: var(--malva); }
+  .estado--listo { background: var(--acento); color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="cabecera__interior">
+    <h1>Lavandería Arellano</h1>
+    <p>Mostrador del día: servicios, entregas pendientes y caja.</p>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <div class="principal">
+    <section>
+      <label class="pregunta" for="buscar">¿Qué servicio pide el cliente?</label>
+      <input id="buscar" class="campo-busqueda" type="search" autocomplete="off"
+             placeholder="Busca: traje, edredón, kilo...">
+      <div class="filtros" role="group" aria-label="Filtrar por categoría">
+        <button class="filtro" type="button" data-cat="TODAS" aria-pressed="true">Todos</button>
+        <button class="filtro" type="button" data-cat="AUTOSERVICIO" aria-pressed="false">Autoservicio</button>
+        <button class="filtro" type="button" data-cat="ENCARGO" aria-pressed="false">Lavado por encargo</button>
+        <button class="filtro" type="button" data-cat="TINTORERIA" aria-pressed="false">Tintorería</button>
+      </div>
+      <p id="conteo" class="conteo" aria-live="polite"></p>
+    </section>
+
+    <div id="lista"></div>
+
+    <section class="alta">
+      <h2>Agregar servicio nuevo</h2>
+      <p>Al guardarlo aparece de inmediato en la lista de precios.</p>
+      <form id="formServicio">
+        <div class="campos">
+          <label class="campo--ancho">Nombre del servicio
+            <input id="nombre" required maxlength="100">
+          </label>
+          <label>Categoría
+            <select id="categoria">
+              <option value="AUTOSERVICIO">Autoservicio</option>
+              <option value="ENCARGO">Lavado por encargo</option>
+              <option value="TINTORERIA">Tintorería</option>
+            </select>
+          </label>
+          <label>Se cobra
+            <select id="tipo_cobro">
+              <option value="CICLO">Por ciclo</option>
+              <option value="KG">Por kilo</option>
+              <option value="PIEZA">Por pieza</option>
+            </select>
+          </label>
+          <label>Precio (MXN)
+            <input id="precio" type="number" step="0.01" min="0" required>
+          </label>
+        </div>
+        <button class="boton" type="submit">Guardar servicio</button>
+        <p id="mensaje" role="status"></p>
+      </form>
+    </section>
+
+    <section class="grupo">
+      <h2>Clientes</h2>
+      <label class="etiqueta-busqueda" for="buscarCliente">Buscar por nombre o teléfono</label>
+      <input id="buscarCliente" class="campo-busqueda campo-busqueda--chico" type="search" autocomplete="off">
+      <ul id="listaClientes" class="precios"></ul>
+    </section>
+
+    <section class="alta">
+      <h2>Registrar cliente</h2>
+      <form id="formCliente">
+        <div class="campos">
+          <label class="campo--ancho">Nombre completo
+            <input id="c_nombre" required maxlength="100">
+          </label>
+          <label>Teléfono
+            <input id="c_telefono" type="tel" maxlength="15">
+          </label>
+          <label>Correo
+            <input id="c_correo" type="email" maxlength="100">
+          </label>
+        </div>
+        <button class="boton" type="submit">Guardar cliente</button>
+        <p id="mensajeCliente" role="status"></p>
+      </form>
+    </section>
+  </div>
+
+  <aside class="lateral">
+    <section>
+      <h2>Por entregar</h2>
+      <ul id="pendientes" class="talones"></ul>
+    </section>
+    <section>
+      <h2>Caja de hoy</h2>
+      <ul id="caja" class="precios"></ul>
+    </section>
+  </aside>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const dinero = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+
+const GRUPOS = [
+  ["AUTOSERVICIO", "Autoservicio"],
+  ["ENCARGO", "Lavado por encargo"],
+  ["TINTORERIA", "Tintorería"],
+];
+const COBRO = { CICLO: "por ciclo", KG: "por kg", PIEZA: "por pieza" };
+const METODO = { EFECTIVO: "Efectivo", TARJETA: "Tarjeta", TRANSFERENCIA: "Transferencia" };
+const ESTADO = {
+  RECIBIDO: ["Recibido", ""],
+  EN_PROCESO: ["En proceso", "estado--proceso"],
+  LISTO: ["Listo para entregar", "estado--listo"],
+};
+
+// textContent (no innerHTML): evita inyectar HTML desde los datos
+function el(tag, clase, texto) {
+  const n = document.createElement(tag);
+  if (clase) n.className = clase;
+  if (texto !== undefined) n.textContent = texto;
+  return n;
+}
+
+async function pedir(url, opciones) {
+  const r = await fetch(url, opciones);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+// Fila de lista de precios: nombre ........ monto
+function filaConGuia(nombre, monto, unidad, extra) {
+  const li = el("li", "precio" + (extra ? " " + extra : ""));
+  li.appendChild(el("span", "precio__nombre", nombre));
+  li.appendChild(el("span", "precio__guia"));
+  li.lastChild.setAttribute("aria-hidden", "true");
+  const m = el("span", "precio__monto", dinero.format(Number(monto)));
+  if (unidad) m.appendChild(el("span", "precio__unidad", unidad));
+  li.appendChild(m);
+  return li;
+}
+
+/* ---------- Servicios ---------- */
+let servicios = [];
+let categoriaActiva = "TODAS";
+
+function pintarServicios() {
+  const cont = $("lista");
+  cont.replaceChildren();
+  const visibles = servicios.filter(s => categoriaActiva === "TODAS" || s.categoria === categoriaActiva);
+  $("conteo").textContent = visibles.length === 1 ? "1 servicio" : visibles.length + " servicios";
+
+  if (!visibles.length) {
+    cont.appendChild(el("p", "vacio", "No hay servicios con ese nombre. Puedes agregarlo más abajo."));
+    return;
+  }
+  for (const [clave, titulo] of GRUPOS) {
+    const delGrupo = visibles.filter(s => s.categoria === clave);
+    if (!delGrupo.length) continue;
+    const grupo = el("section", "grupo");
+    grupo.appendChild(el("h2", null, titulo));
+    const ul = el("ul", "precios");
+    for (const s of delGrupo) {
+      ul.appendChild(filaConGuia(s.nombre, s.precio, COBRO[s.tipo_cobro]));
+    }
+    grupo.appendChild(ul);
+    cont.appendChild(grupo);
+  }
+}
+
+async function cargarServicios() {
+  const q = $("buscar").value.trim();
+  try {
+    servicios = await pedir("/servicios" + (q ? "?buscar=" + encodeURIComponent(q) : ""));
+    pintarServicios();
+  } catch {
+    $("conteo").textContent = "";
+    $("lista").replaceChildren(el("p", "vacio error",
+      "No se pudo conectar con la API. Revisa que los contenedores estén levantados (docker compose up)."));
+  }
+}
+
+let temporizador;
+$("buscar").addEventListener("input", () => {
+  clearTimeout(temporizador);
+  temporizador = setTimeout(cargarServicios, 200);
+});
+
+document.querySelectorAll(".filtro").forEach(btn => {
+  btn.addEventListener("click", () => {
+    categoriaActiva = btn.dataset.cat;
+    document.querySelectorAll(".filtro").forEach(b =>
+      b.setAttribute("aria-pressed", String(b === btn)));
+    pintarServicios();
+  });
+});
+
+/* ---------- Pedidos por entregar ---------- */
+async function cargarPendientes() {
+  const cont = $("pendientes");
+  try {
+    const filas = await pedir("/consultas/pedidos-pendientes");
+    cont.replaceChildren();
+    if (!filas.length) {
+      cont.appendChild(el("li", "vacio", "No hay pedidos pendientes."));
+      return;
+    }
+    for (const f of filas) {
+      const talon = el("li", "talon");
+      talon.appendChild(el("span", "talon__num", "#" + f.id_ticket));
+
+      const cuerpo = el("div", "talon__cuerpo");
+      cuerpo.appendChild(el("p", "talon__cliente", f.cliente || "Mostrador"));
+      const [etiqueta, clase] = ESTADO[f.estado] || [f.estado, ""];
+      cuerpo.appendChild(el("span", ("estado " + clase).trim(), etiqueta));
+
+      const fecha = new Date(f.fecha_compromiso);
+      const texto = "Entrega: " + fecha.toLocaleString("es-MX", {
+        weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
+      });
+      const pFecha = el("p", "talon__fecha", texto);
+      if (fecha < new Date()) pFecha.appendChild(el("strong", "vencido", " (vencido)"));
+      cuerpo.appendChild(pFecha);
+
+      talon.appendChild(cuerpo);
+      cont.appendChild(talon);
+    }
+  } catch {
+    cont.replaceChildren(el("li", "vacio error", "No se pudieron cargar los pedidos."));
+  }
+}
+
+/* ---------- Caja de hoy ---------- */
+async function cargarCaja() {
+  const cont = $("caja");
+  try {
+    const filas = await pedir("/consultas/corte-caja");
+    cont.replaceChildren();
+    if (!filas.length) {
+      cont.appendChild(el("li", "vacio", "Todavía no hay cobros hoy."));
+      return;
+    }
+    let total = 0;
+    for (const f of filas) {
+      total += Number(f.total);
+      cont.appendChild(filaConGuia(METODO[f.metodo] || f.metodo, f.total));
+    }
+    cont.appendChild(filaConGuia("Total del día", total, null, "precio--total"));
+  } catch {
+    cont.replaceChildren(el("li", "vacio error", "No se pudo cargar la caja."));
+  }
+}
+
+/* ---------- Alta de servicio ---------- */
+$("formServicio").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("mensaje");
+  msg.className = "";
+  msg.textContent = "";
+  const cuerpo = {
+    nombre: $("nombre").value.trim(),
+    categoria: $("categoria").value,
+    tipo_cobro: $("tipo_cobro").value,
+    precio: parseFloat($("precio").value),
+  };
+  try {
+    await pedir("/servicios", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cuerpo),
+    });
+    e.target.reset();
+    $("buscar").value = "";
+    msg.textContent = "Servicio guardado.";
+    await cargarServicios();
+  } catch {
+    msg.className = "error";
+    msg.textContent = "No se pudo guardar. Revisa que el nombre y el precio estén completos.";
+  }
+});
+
+/* ---------- Clientes ---------- */
+async function cargarClientes() {
+  const q = $("buscarCliente").value.trim();
+  const ul = $("listaClientes");
+  try {
+    const filas = await pedir("/clientes" + (q ? "?buscar=" + encodeURIComponent(q) : ""));
+    ul.replaceChildren();
+    if (!filas.length) {
+      ul.appendChild(el("li", "vacio", "No hay clientes con ese dato. Puedes registrarlo más abajo."));
+      return;
+    }
+    for (const c of filas) {
+      const li = el("li", "precio");
+      li.appendChild(el("span", "precio__nombre", c.nombre));
+      const guia = el("span", "precio__guia");
+      guia.setAttribute("aria-hidden", "true");
+      li.appendChild(guia);
+      li.appendChild(el("span", "precio__monto", c.telefono || "Sin teléfono"));
+      ul.appendChild(li);
+    }
+  } catch {
+    ul.replaceChildren(el("li", "vacio error", "No se pudieron cargar los clientes."));
+  }
+}
+
+let temporizadorCliente;
+$("buscarCliente").addEventListener("input", () => {
+  clearTimeout(temporizadorCliente);
+  temporizadorCliente = setTimeout(cargarClientes, 200);
+});
+
+$("formCliente").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("mensajeCliente");
+  msg.className = "";
+  msg.textContent = "";
+  const cuerpo = {
+    nombre: $("c_nombre").value.trim(),
+    telefono: $("c_telefono").value.trim() || null,   // vacío -> NULL, no ""
+    correo: $("c_correo").value.trim() || null,
+  };
+  try {
+    await pedir("/clientes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cuerpo),
+    });
+    e.target.reset();
+    msg.textContent = "Cliente guardado.";
+    await cargarClientes();
+  } catch (err) {
+    msg.className = "error";
+    msg.textContent = err.message.includes("409")
+      ? "Ya existe un cliente con ese teléfono."
+      : "No se pudo guardar. Revisa que el nombre esté completo.";
+  }
+});
+
+cargarServicios();
+cargarPendientes();
+cargarCaja();
+cargarClientes();
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+# Proyecto: Base de datos para Lavandería, Tintorería y Autoservicio
+# Levantar todo con:  docker compose up -d --build
+services:
+  db:
+    image: mysql:8.0
+    container_name: lavanderia_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: lavanderia
+      MYSQL_USER: lavuser
+      MYSQL_PASSWORD: lav123
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=-06:00      # hora de México (sin horario de verano)
+    ports:
+      - "3307:3306"                     # 3307 en tu PC para no chocar con un MySQL local
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # -h 127.0.0.1 fuerza conexión TCP: solo responde cuando el servidor final
+      # ya terminó de ejecutar init.sql (el servidor temporal de arranque no tiene red)
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  api:
+    build: ./api
+    container_name: lavanderia_api
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_USER: lavuser
+      DB_PASSWORD: lav123
+      DB_NAME: lavanderia
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./api/static:/app/static        # editar la página web sin reconstruir la imagen
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
